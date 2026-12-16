@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hospital Management System</title>
+<style>
+:root{--navy:#142b4a;--blue:#2878d0;--pale:#eef5fc;--ink:#203047;--muted:#6b7b90;--line:#e3eaf2;--green:#16865b;--red:#c94b4b}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f4f7fb;color:var(--ink)}
+header{background:linear-gradient(120deg,#142b4a,#2466a6);color:white;padding:24px 5%;display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
+header h1{font-size:25px;margin:0 0 6px}header p{margin:0;color:#d7e8fa;font-size:14px}.badge{background:#ffffff20;border:1px solid #ffffff50;padding:9px 13px;border-radius:20px;font-size:12px}
+.layout{display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 90px)}
+aside{background:white;border-right:1px solid var(--line);padding:22px 14px}
+.nav-title{font-size:11px;color:#91a0b3;font-weight:bold;letter-spacing:1px;padding:0 12px 12px}
+nav button{display:block;width:100%;border:0;background:transparent;text-align:left;padding:13px 14px;margin:4px 0;border-radius:9px;color:#53647a;font-size:14px;cursor:pointer}
+nav button.active,nav button:hover{background:var(--pale);color:var(--blue);font-weight:bold}
+main{padding:28px 4%;max-width:1500px;width:100%;margin:auto}
+.welcome{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:22px}
+.welcome h2{margin:0 0 5px;font-size:23px}.welcome p{margin:0;color:var(--muted);font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:22px}
+.stat,.panel{background:white;border:1px solid var(--line);border-radius:13px;box-shadow:0 3px 12px #1b385408}
+.stat{padding:18px}.stat span{font-size:13px;color:var(--muted)}.stat strong{display:block;font-size:29px;margin-top:8px;color:var(--navy)}
+.panel{padding:22px;margin-bottom:20px}.panel h3{margin:0 0 18px;font-size:17px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;margin-bottom:15px}
+input,select{font:inherit;border:1px solid #d7e0eb;border-radius:8px;padding:11px 12px;background:white;min-width:0;color:var(--ink)}
+.search{min-width:220px;flex:1;max-width:360px}
+.btn{border:0;border-radius:8px;padding:11px 16px;background:var(--blue);color:white;font-weight:bold;cursor:pointer}.btn:hover{filter:brightness(.94)}.btn.secondary{background:#eaf1f8;color:#31516f}.btn.danger{background:#fff0f0;color:var(--red);padding:7px 10px}
+table{width:100%;border-collapse:collapse;min-width:650px}th,td{text-align:left;padding:13px 12px;border-bottom:1px solid var(--line);font-size:13px}th{background:#f7f9fc;color:#64758b;font-size:11px;text-transform:uppercase;letter-spacing:.5px}td{color:#34465c}.table-wrap{overflow-x:auto}
+.empty{text-align:center;color:var(--muted);padding:28px}
+.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:13px}.form-grid label{display:flex;flex-direction:column;gap:7px;font-size:12px;color:#64758b;font-weight:bold}.form-grid .full{grid-column:1/-1}.form-actions{display:flex;gap:10px;margin-top:17px}
+.hidden{display:none!important}.notice{padding:12px 14px;background:#eef8f3;color:#176c4b;border-radius:8px;margin-bottom:14px;font-size:13px}
+footer{text-align:center;color:#91a0b3;font-size:12px;padding:15px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--line);padding:10px}nav{display:flex;overflow:auto}nav button{white-space:nowrap;width:auto}.nav-title{display:none}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){header{padding:20px}header h1{font-size:20px}main{padding:20px 14px}.stats{gap:9px}.stat{padding:13px}.stat strong{font-size:24px}.form-grid{grid-template-columns:1fr}.form-grid .full{grid-column:auto}.panel{padding:15px}}
+</style>
+</head>
+<body>
+<header>
+ <div><h1>✚ Hospital Management System</h1><p>Manage hospitals, doctors, patients and appointments</p></div>
+ <div class="badge">ADMIN DASHBOARD</div>
+</header>
+<div class="layout">
+<aside>
+ <div class="nav-title">MAIN MENU</div>
+ <nav>
+  <button class="active" data-page="dashboard">▦ &nbsp; Dashboard</button>
+  <button data-page="hospitals">✚ &nbsp; Hospitals</button>
+  <button data-page="doctors">⚕ &nbsp; Doctors</button>
+  <button data-page="patients">♙ &nbsp; Patients</button>
+  <button data-page="appointments">▣ &nbsp; Appointments</button>
+ </nav>
+</aside>
+<main>
+ <section id="dashboard" class="page">
+  <div class="welcome"><div><h2>Dashboard Overview</h2><p>Welcome! Here is your hospital system summary.</p></div><button class="btn secondary" onclick="resetDemo()">Reset sample data</button></div>
+  <div class="stats">
+   <div class="stat"><span>Total Hospitals</span><strong id="statHospitals">0</strong></div>
+   <div class="stat"><span>Total Doctors</span><strong id="statDoctors">0</strong></div>
+   <div class="stat"><span>Total Patients</span><strong id="statPatients">0</strong></div>
+   <div class="stat"><span>Appointments</span><strong id="statAppointments">0</strong></div>
+  </div>
+  <div class="panel"><h3>Recent Appointments</h3><div class="table-wrap"><table><thead><tr><th>ID</th><th>Patient</th><th>Doctor</th><th>Date</th><th>Time</th><th>Status</th></tr></thead><tbody id="recentRows"></tbody></table></div></div>
+  <div class="notice">This is a browser-based front end demonstration. Data is saved in this browser using local storage; it is not yet connected to your C program.</div>
+ </section>
+ <section id="hospitals" class="page hidden"><div class="welcome"><div><h2>Hospital Management</h2><p>Add and view hospital details.</p></div></div><div class="panel"><h3>Add Hospital</h3><form id="hospitalForm"><div class="form-grid">
+  <label>Hospital ID<input name="id" type="number" required></label><label>Hospital Name<input name="name" required></label><label>Location<input name="location" required></label><label>Hospital Type<select name="type"><option>Private</option><option>Government</option></select></label></div><div class="form-actions"><button class="btn">Save Hospital</button></div></form></div><div class="panel"><h3>Hospital List</h3><div class="toolbar"><input class="search" placeholder="Search hospitals..." oninput="renderTable('hospitals',this.value)"></div><div class="table-wrap"><table><thead><tr><th>ID</th><th>Name</th><th>Location</th><th>Type</th><th>Doctors</th><th>Patients</th><th></th></tr></thead><tbody id="hospitalRows"></tbody></table></div></div></section>
+ <section id="doctors" class="page hidden"><div class="welcome"><div><h2>Doctor Management</h2><p>Register doctors and assign them to a hospital.</p></div></div><div class="panel"><h3>Add Doctor</h3><form id="doctorForm"><div class="form-grid">
+  <label>Doctor ID<input name="id" type="number" required></label><label>Doctor Name<input name="name" required></label><label>Department<input name="department" required></label><label>Experience (years)<input name="experience" type="number" min="0" required></label><label class="full">Hospital<select name="hospitalId" id="doctorHospital" required></select></label></div><div class="form-actions"><button class="btn">Save Doctor</button></div></form></div><div class="panel"><h3>Doctor List</h3><div class="toolbar"><input class="search" placeholder="Search doctors..." oninput="renderTable('doctors',this.value)"></div><div class="table-wrap"><table><thead><tr><th>ID</th><th>Name</th><th>Department</th><th>Experience</th><th>Hospital</th><th></th></tr></thead><tbody id="doctorRows"></tbody></table></div></div></section>
+ <section id="patients" class="page hidden"><div class="welcome"><div><h2>Patient Management</h2><p>Register patients and view their details.</p></div></div><div class="panel"><h3>Add Patient</h3><form id="patientForm"><div class="form-grid">
+  <label>Patient ID<input name="id" type="number" required></label><label>Patient Name<input name="name" required></label><label>Age<input name="age" type="number" min="0" required></label><label>Gender<select name="gender"><option>Male</option><option>Female</option><option>Other</option></select></label><label>Disease<input name="disease" required></label><label>Hospital<select name="hospitalId" id="patientHospital" required></select></label></div><div class="form-actions"><button class="btn">Save Patient</button></div></form></div><div class="panel"><h3>Patient List</h3><div class="toolbar"><input class="search" placeholder="Search patients..." oninput="renderTable('patients',this.value)"></div><div class="table-wrap"><table><thead><tr><th>ID</th><th>Name</th><th>Age</th><th>Gender</th><th>Disease</th><th>Hospital</th><th></th></tr></thead><tbody id="patientRows"></tbody></table></div></div></section>
+ <section id="appointments" class="page hidden"><div class="welcome"><div><h2>Appointment Management</h2><p>Book appointments for patients and doctors in the same hospital.</p></div></div><div class="panel"><h3>Book Appointment</h3><form id="appointmentForm"><div class="form-grid">
+  <label>Appointment ID<input name="id" type="number" required></label><label>Patient<select name="patientId" id="appointmentPatient" required></select></label><label>Doctor<select name="doctorId" id="appointmentDoctor" required></select></label><label>Date<input name="date" type="date" required></label><label>Time<input name="time" type="time" required></label><label>Status<select name="status"><option>Booked</option><option>Completed</option><option>Cancelled</option></select></label></div><div class="form-actions"><button class="btn">Book Appointment</button></div></form></div><div class="panel"><h3>Appointment List</h3><div class="toolbar"><input class="search" placeholder="Search appointments..." oninput="renderTable('appointments',this.value)"></div><div class="table-wrap"><table><thead><tr><th>ID</th><th>Patient</th><th>Doctor</th><th>Date</th><th>Time</th><th>Status</th><th></th></tr></thead><tbody id="appointmentRows"></tbody></table></div></div></section>
+ <footer>Hospital Management System · Front-end demo</footer>
+</main>
+</div>
+<script>
+const sample={
+ hospitals:[{id:1,name:"Apollo",location:"Hyderabad",type:"Private"},{id:2,name:"KIMS",location:"Vijayawada",type:"Private"},{id:3,name:"Care",location:"Guntur",type:"Private"},{id:4,name:"Yashoda",location:"Secunderabad",type:"Private"},{id:5,name:"AIIMS",location:"Mangalagiri",type:"Government"}],
+ doctors:[{id:101,name:"Ramesh",department:"Cardiology",experience:10,hospitalId:1},{id:102,name:"Suresh",department:"Neurology",experience:8,hospitalId:2},{id:103,name:"Mahesh",department:"Orthopedic",experience:12,hospitalId:3},{id:104,name:"Rajesh",department:"Pediatrics",experience:7,hospitalId:4},{id:105,name:"Naresh",department:"General",experience:5,hospitalId:5}],
+ patients:[{id:201,name:"Kiran",age:25,gender:"Male",disease:"Fever",hospitalId:1},{id:202,name:"Priya",age:30,gender:"Female",disease:"Diabetes",hospitalId:2},{id:203,name:"Rahul",age:35,gender:"Male",disease:"Headache",hospitalId:3},{id:204,name:"Sneha",age:22,gender:"Female",disease:"Cold",hospitalId:4},{id:205,name:"Arjun",age:40,gender:"Male",disease:"BP",hospitalId:5}],
+ appointments:[{id:301,patientId:201,doctorId:101,date:"2026-12-16",time:"10:00",status:"Booked"},{id:302,patientId:202,doctorId:102,date:"2026-12-17",time:"11:00",status:"Booked"},{id:303,patientId:203,doctorId:103,date:"2026-12-18",time:"12:00",status:"Completed"},{id:304,patientId:204,doctorId:104,date:"2026-12-19",time:"14:00",status:"Booked"},{id:305,patientId:205,doctorId:105,date:"2026-12-20",time:"15:00",status:"Completed"}]
+};
+let db=JSON.parse(localStorage.getItem("hospitalDemoDB")||"null")||structuredClone(sample);
+const save=()=>localStorage.setItem("hospitalDemoDB",JSON.stringify(db));
+const byId=(list,id)=>list.find(x=>Number(x.id)===Number(id));
+const hospitalName=id=>byId(db.hospitals,id)?.name||"Unknown";
+const doctorName=id=>byId(db.doctors,id)?.name||"Unknown";
+const patientName=id=>byId(db.patients,id)?.name||"Unknown";
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function updateSelects(){
+ const fill=(id,items,label)=>document.getElementById(id).innerHTML='<option value="">Select '+label+'</option>'+items.map(x=>`<option value="${x.id}">${esc(x.name)} (ID: ${x.id})</option>`).join("");
+ fill("doctorHospital",db.hospitals,"hospital");fill("patientHospital",db.hospitals,"hospital");fill("appointmentPatient",db.patients,"patient");fill("appointmentDoctor",db.doctors,"doctor");
+}
+function rows(id,arr){document.getElementById(id).innerHTML=arr.length?arr.join(""):`<tr><td colspan="8" class="empty">No records found.</td></tr>`}
+function renderTable(type,q=""){
+ q=q.toLowerCase();let list=db[type];
+ if(type==="hospitals") rows("hospitalRows",list.filter(x=>[x.name,x.location,x.type,x.id].join(" ").toLowerCase().includes(q)).map(x=>`<tr><td>${x.id}</td><td>${esc(x.name)}</td><td>${esc(x.location)}</td><td>${esc(x.type)}</td><td>${db.doctors.filter(d=>d.hospitalId==x.id).length}</td><td>${db.patients.filter(p=>p.hospitalId==x.id).length}</td><td><button class="btn danger" onclick="del('hospitals',${x.id})">Delete</button></td></tr>`));
+ if(type==="doctors") rows("doctorRows",list.filter(x=>[x.name,x.department,x.id,hospitalName(x.hospitalId)].join(" ").toLowerCase().includes(q)).map(x=>`<tr><td>${x.id}</td><td>${esc(x.name)}</td><td>${esc(x.department)}</td><td>${x.experience} years</td><td>${esc(hospitalName(x.hospitalId))}</td><td><button class="btn danger" onclick="del('doctors',${x.id})">Delete</button></td></tr>`));
+ if(type==="patients") rows("patientRows",list.filter(x=>[x.name,x.disease,x.id,hospitalName(x.hospitalId)].join(" ").toLowerCase().includes(q)).map(x=>`<tr><td>${x.id}</td><td>${esc(x.name)}</td><td>${x.age}</td><td>${esc(x.gender)}</td><td>${esc(x.disease)}</td><td>${esc(hospitalName(x.hospitalId))}</td><td><button class="btn danger" onclick="del('patients',${x.id})">Delete</button></td></tr>`));
+ if(type==="appointments") rows("appointmentRows",list.filter(x=>[x.id,patientName(x.patientId),doctorName(x.doctorId),x.date,x.status].join(" ").toLowerCase().includes(q)).map(x=>`<tr><td>${x.id}</td><td>${esc(patientName(x.patientId))}</td><td>${esc(doctorName(x.doctorId))}</td><td>${x.date}</td><td>${x.time}</td><td>${esc(x.status)}</td><td><button class="btn danger" onclick="del('appointments',${x.id})">Delete</button></td></tr>`));
+}
+function render(){
+ updateSelects();["hospitals","doctors","patients","appointments"].forEach(t=>renderTable(t));
+ document.getElementById("statHospitals").textContent=db.hospitals.length;document.getElementById("statDoctors").textContent=db.doctors.length;document.getElementById("statPatients").textContent=db.patients.length;document.getElementById("statAppointments").textContent=db.appointments.length;
+ rows("recentRows",db.appointments.slice(-5).reverse().map(a=>`<tr><td>${a.id}</td><td>${esc(patientName(a.patientId))}</td><td>${esc(doctorName(a.doctorId))}</td><td>${a.date}</td><td>${a.time}</td><td>${esc(a.status)}</td></tr>`));
+}
+function del(type,id){
+ if(type==="hospitals"&&(db.doctors.some(x=>x.hospitalId==id)||db.patients.some(x=>x.hospitalId==id))){alert("Cannot delete: this hospital has doctors or patients assigned.");return}
+ if(type==="doctors"&&db.appointments.some(x=>x.doctorId==id)){alert("Cannot delete: this doctor has appointments.");return}
+ if(type==="patients"&&db.appointments.some(x=>x.patientId==id)){alert("Cannot delete: this patient has appointments.");return}
+ if(confirm("Delete this record?")){db[type]=db[type].filter(x=>Number(x.id)!==Number(id));save();render()}
+}
+function formData(form){return Object.fromEntries(new FormData(form).entries())}
+function unique(type,id){if(db[type].some(x=>Number(x.id)===Number(id))){alert("This ID already exists.");return false}return true}
+document.getElementById("hospitalForm").addEventListener("submit",e=>{e.preventDefault();let x=formData(e.target);x.id=Number(x.id);if(!unique("hospitals",x.id))return;db.hospitals.push(x);save();e.target.reset();render();alert("Hospital saved successfully.")});
+document.getElementById("doctorForm").addEventListener("submit",e=>{e.preventDefault();let x=formData(e.target);x.id=Number(x.id);x.experience=Number(x.experience);x.hospitalId=Number(x.hospitalId);if(!unique("doctors",x.id))return;if(!byId(db.hospitals,x.hospitalId)){alert("Please select a valid hospital.");return}db.doctors.push(x);save();e.target.reset();render();alert("Doctor saved successfully.")});
+document.getElementById("patientForm").addEventListener("submit",e=>{e.preventDefault();let x=formData(e.target);x.id=Number(x.id);x.age=Number(x.age);x.hospitalId=Number(x.hospitalId);if(!unique("patients",x.id))return;if(!byId(db.hospitals,x.hospitalId)){alert("Please select a valid hospital.");return}db.patients.push(x);save();e.target.reset();render();alert("Patient saved successfully.")});
+document.getElementById("appointmentForm").addEventListener("submit",e=>{e.preventDefault();let x=formData(e.target);x.id=Number(x.id);x.patientId=Number(x.patientId);x.doctorId=Number(x.doctorId);if(!unique("appointments",x.id))return;let p=byId(db.patients,x.patientId),d=byId(db.doctors,x.doctorId);if(!p||!d){alert("Select a valid patient and doctor.");return}if(Number(p.hospitalId)!==Number(d.hospitalId)){alert("Doctor and patient must belong to the same hospital.");return}db.appointments.push(x);save();e.target.reset();render();alert("Appointment booked successfully.")});
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.querySelectorAll(".page").forEach(x=>x.classList.add("hidden"));document.getElementById(b.dataset.page).classList.remove("hidden")}));
+function resetDemo(){if(confirm("Restore the original sample records?")){db=structuredClone(sample);save();render()}}
+render();
+</script>
+</body></html>
